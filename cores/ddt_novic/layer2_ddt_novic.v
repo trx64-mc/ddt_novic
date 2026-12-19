@@ -1,18 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Made from the example core's file (cores/example/layer2_example.v). Owned by this core, yours to change; it is not part of the host contract.
-//
-// The DDT Look Ma, No VIC core, made from the example core of core-example: a test picture as an RGB565 frame buffer in the DDR2, which the host's pixel layer shows on HDMI
-// and the host's A/V port scans out at 15 kHz (blocks/host/hdmi_out.v, av_rgb.v).
-// What is the host's contract here: the port list of this module (blocks/contract/layer2_ports.txt, `tools/layer2_ports.py check ddt_novic`),
-// the register window cw_* at 0x101A0000, the e_* DDR2 port, the halt rule below, and the `[video]` rules of the frame buffer
-// (docs/upstream/core-guide.md, "The frame buffer the host reads"). Everything else is the example's: the register block (rtl/ddt_novic_regs.v),
-// the frame writer (rtl/ddt_novic_pixw.v), the raster and the picture (rtl/ddt_novic_dots.v, rtl/ddt_novic_video.v), the JTAG read of the window
-// (rtl/ddt_novic_jrd.v), the clock loads, the idle values below.
-// What this file fixes: a 352 x 200 picture, which stands in five places that change together: ddt_novic_pixw's COLS and LINES, ddt_novic_regs' PIX_W and
-// GEOM_LINES, ddt_novic_video's W and H, app/desc.toml [video] w and h, and W and H of app/lib/ddt_novic.cc. ID "DDTN", four buffers.
-// tools/build_core.sh renames the module to `layer2`, the module the host top instantiates, and builds host and core flat as one bitstream
-// (a large core). What the core does not use sits at the idle value of the host's decoupler: no drive, no IEC, no cartridge port, no sound.
-// Network, USB and SD are the host's (the app uses them through the base); the way back to the host menu is the ICAP loader of the host top.
+// The DDT Look Ma, No VIC core: DDT's look_ma_no_vic (CC BY 4.0, NOTICE) as a large core. A test picture as an RGB565 frame buffer in the DDR2, which the host's pixel layer
+// shows on HDMI and the host's A/V port scans out at 15 kHz. The port list is the host's contract (blocks/contract/layer2_ports.txt, `python3 tools/layer2_ports.py check ddt_novic`),
+// the register window cw_* at 0x101A0000 and the e_* DDR2 port are the host's too. The animated pattern, the text screen and the scroller are DDT's (rtl/scroller.v,
+// rtl/screen_matrix.v, trx/ddt_novic_video.v); the register block, the raster, the frame writer and the font are rtl/ddt_*.v.
+// No inputs, no drive, no IEC, no cartridge port, no sound: what the module does not use sits at the idle value of the host's decoupler (blocks/host/dfx_decouple.v). tools/build_core.sh renames the
+// module to `layer2` and builds host and core flat as one bitstream.
 `timescale 1ns / 1ps
 module layer2_ddt_novic (
     input  wire IEC_ATN_I,
@@ -264,46 +256,37 @@ module layer2_ddt_novic (
     output wire signed [23:0] audio_r
 );
 
-    // ---------------------------------------------------------------- the machine: raster, pattern, frame count
-    // CTRL (0x0A0): b0 reset hold (the app's init hook sets it, its release hook clears it: Reset and Restart Core, app/lib/ddt_novic.cc), b1 halt.
-    // PICTURE (0x0A2) b1:0: the pattern (the menu's "Test picture", app/desc.toml). VMODE (0x0A1) b0: the 60 Hz raster (below).
-    // The halt line is the host's rule: c64_halt_req carries the app's stop (blocks/host/top.v: c64_halt_req = machine_ctl[3] | (app_stop & app_pause)),
-    // so never OR app_pause (a permission, 1 on the board the whole time) or app_stop into it: the machine would be held from power-on.
-    wire [7:0]  ctrl, vmode, picture;
-    wire        halt = c64_halt_req | mc_halt_s[1] | machine_ctl[1] | ctrl[1];
-    reg         halted_q = 1'b0;
+    // ---------------------------------------------------------------- the machine
+    // Freeze (c64_halt_req, mc_halt_s[1], machine_ctl[1], CTRL b1): the raster stops, so the frame counter, the zoom and the scroller stand still and the writer
+    // has nothing to write; the last frame stays on the screen.
+    wire [7:0] ctrl;
+    wire       hold = ctrl[0];
+    wire       halt = c64_halt_req | mc_halt_s[1] | machine_ctl[1] | ctrl[1];
+    reg        halted_q = 1'b0;
     always @(posedge cpu_clk) halted_q <= halt;
     wire [15:0] rgb565;
-    wire        hblank, vblank, dotst, video_rst;
+    wire        hblank, vblank, dotst;
+    wire [8:0]  px_x, px_y;
+    wire        video_rst;
     wire [31:0] frames;
-    ddt_novic_video video (
-        .cpu_clk(cpu_clk), .hold(ctrl[0]), .halt(halted_q), .pattern(picture[1:0]), .mclk(mclk), .mclk_rst(mclk_rst),
-        .rgb565(rgb565), .hblank(hblank), .vblank(vblank), .dotst(dotst), .video_rst(video_rst), .frames(frames)
+    ddt_novic_core novic (
+        .cpu_clk(cpu_clk), .hold(hold), .halt(halted_q), .mclk(mclk), .mclk_rst(mclk_rst),
+        .rgb565(rgb565), .hblank(hblank), .vblank(vblank), .dotst(dotst), .px_x(px_x), .px_y(px_y), .video_rst(video_rst), .frames(frames)
     );
     assign c64_halted = halted_q;
     assign c64_leds = 5'd0;
-    wire [7:0] status = {6'd0, halted_q, ctrl[0] | cpu_rst};
+    wire [7:0]  status = {6'd0, halted_q, hold | cpu_rst};
+    wire [31:0] info = frames;
 
-    // ---------------------------------------------------------------- the window the app reads (0x101A0000, app/gateware.toml)
+    // ---------------------------------------------------------------- the window the application reads
     wire [31:0] fb_base, fb_stride;
     wire [7:0]  fb_latest, fb_seq;
     wire [15:0] fb_over;
-    // the register block's read port is shared with the JTAG read of the window (rtl/ddt_novic_jrd.v): it reads in clocks the app leaves free,
-    // and the ack of its reads is not the app's
-    wire        j_re, j_ack, regs_ack;
-    wire [16:0] j_addr;
-    ddt_novic_regs #(.ID(32'h4E544444), .GEOM_LINES(16'd200), .PIX_W(16'd352)) regs (     // ID "DDTN", byte 0 first
-        .clk(cpu_clk), .we(cw_we), .re(cw_re | j_re), .addr(j_re ? j_addr : cw_addr), .wdata(cw_wdata), .rdata(cw_rdata), .ack(regs_ack), .irq(cw_irq),
+    ddt_regs #(.ID(32'h4E544444), .GEOM_LINES(16'd200), .PIX_W(16'd352)) regs (
+        .clk(cpu_clk), .we(cw_we), .re(cw_re), .addr(cw_addr), .wdata(cw_wdata), .rdata(cw_rdata), .ack(cw_ack), .irq(cw_irq),
         .build(usr_access), .ddr_cal(ddr_cal), .px_we(px_we), .px_re(px_re), .px_rdata(px_rdata),
-        .ev_vsync(px_ev_vsync), .ev_flip(px_ev_flip), .ctrl(ctrl), .vmode(vmode), .picture(picture), .status(status), .info(frames),
+        .ev_vsync(px_ev_vsync), .ev_flip(px_ev_flip), .ctrl(ctrl), .status(status), .info(info),
         .fb_latest(fb_latest), .fb_seq(fb_seq), .fb_over(fb_over), .fb_base(fb_base), .fb_stride(fb_stride)
-    );
-    assign cw_ack = regs_ack & ~j_ack;
-    // trxdbg's `trx <off>` (MultiCore tools/trxdbg.sh): the window over JTAG, read only; out with the host's debug master (features without "jtag")
-    ddt_novic_jrd jrd (
-        .sys_clk(sys_clk), .dbg_addr(dbg_addr), .dbg_re(dbg_re), .dbg_we(dbg_we), .dbg_wdata(dbg_wdata), .dbg_trx_sel(dbg_trx_sel),
-        .j_rdata(trx_j_rdata), .j_rvalid(trx_j_rvalid),
-        .cpu_clk(cpu_clk), .cw_re(cw_re), .cw_we(cw_we), .j_re(j_re), .j_addr(j_addr), .rdata(cw_rdata), .j_ack(j_ack)
     );
 
     // the drive and GCR windows: nothing behind them, they answer at once with 0 (a stray access is no bus timeout)
@@ -319,8 +302,8 @@ module layer2_ddt_novic (
     assign drv_io_nc = 1'b0;
     assign gcr_io_nc = 1'b0;
 
-    // ---------------------------------------------------------------- the picture: four RGB565 buffers in the DDR2 through the port e_*
-    ddt_novic_pixw #(.COLS(352), .LINES(200)) pixw (
+    // ---------------------------------------------------------------- the picture: a frame buffer in the DDR2
+    ddt_pixw #(.COLS(352), .LINES(200)) pixw (
         .sys_clk(mclk), .sys_rst(video_rst), .dotst(dotst), .rgb565(rgb565), .hblank(hblank), .vblank(vblank),
         .quiet(), .frame_tgl(), .latest(fb_latest), .seq(fb_seq), .overruns(fb_over), .lines_out(), .e_acc(), .ui_dbg(),
         .fb_base(fb_base), .fb_stride(fb_stride),
@@ -328,43 +311,34 @@ module layer2_ddt_novic (
         .e_wdf_data(e_wdf_data), .e_wdf_mask(e_wdf_mask), .e_wdf_wren(e_wdf_wren)
     );
 
-    // ---------------------------------------------------------------- the raster signal on pix_color / pix_x / pix_y (host wiring, not the machine's)
-    // Colour 0, never stops. It is not the machine's raster (ddt_novic_dots.v is that) and not tied to the picture. The picture reaches HDMI only through
-    // the frame buffer (ddt_novic_pixw.v -> DDR2 -> the host's pixel layer), at the HDMI rate of Picture, whatever rate the machine runs at; nothing on HDMI
-    // locks to this raster (the VIC path that does is the C64 cores': top.v passes c64_type 0). What reads it: the A/V port with its standard on Auto
-    // counts the lines per frame of pix_y (av_rgb.v, s60): 288 or more = 50 Hz, fewer = 60 Hz (the menu on the A/V port too); and the pixel layer's still.
-    // It follows VMODE b0 (the app's "Video system", app/lib/ddt_novic.cc), not vmode_sys: the app sets the System Mode with picture_set_system alone and
-    // writes no C64_VIDEOFORMAT (that moves sys_clk, the HDMI synthesizer's reference: HDMI at 62 Hz or 52 Hz; core-example #8), so vmode_sys stays PAL
-    // and sys_clk at PAL's 31.53 MHz. 60 Hz: 501 x 263 dots of 4 sys_clk = 2004 x 263 = 59.82 Hz, the line av_rgb.v makes for (s60, vmode 0) (HT4 2004);
-    // 50 Hz: 504 x 312 = 2016 x 312 = 50.12 Hz. VMODE is cpu_clk's: two flops into sys_clk. dx is 10 bits, so a longer line (520 dots) is not cut.
-    (* ASYNC_REG = "TRUE" *) reg [1:0] r60_s = 2'b00;
-    always @(posedge sys_clk) r60_s <= {r60_s[0], vmode[0]};
-    wire       r60 = r60_s[1];
+    // ---------------------------------------------------------------- the raster the host's scaler locks to
+    // 504 dots of 4 sys_clk, 312 lines, colour 0; not tied to the picture, never stops (the raster of the NES, ZX and null cores)
     reg [1:0] dph = 2'd0;
-    reg [9:0] dx = 10'd0;
-    reg [8:0] dy = 9'd0;
+    reg [8:0] dx = 9'd0, dy = 9'd0;
     always @(posedge sys_clk) begin
         dph <= dph + 2'd1;
         if (dph == 2'd3) begin
-            if (dx >= (r60 ? 10'd500 : 10'd503)) begin
-                dx <= 10'd0;
-                dy <= (dy >= (r60 ? 9'd262 : 9'd311)) ? 9'd0 : dy + 9'd1;
-            end else dx <= dx + 10'd1;
+            if (dx == 9'd503) begin
+                dx <= 9'd0;
+                dy <= (dy == 9'd311) ? 9'd0 : dy + 9'd1;
+            end else dx <= dx + 9'd1;
         end
     end
     assign pix_color = 4'd0;
-    assign pix_x = dx;
+    assign pix_x = {1'b0, dx};
     assign pix_y = dy;
 
-    // ---------------------------------------------------------------- a load on every clock port (MultiCore's DDT cores do the same)
-    ddt_novic_clk_load ld_gclk (.clk(c64_gclk));
-    ddt_novic_clk_load ld_sid2 (.clk(sid2x_clk));
-    ddt_novic_clk_load ld_adc  (.clk(adc_bclk));
+    // ---------------------------------------------------------------- a register load on every clock port
+    // A clock port with nothing behind it is a DRC failure of a partition build; this flat build does not need the loads, they are harmless. One toggle flop per clock, kept by DONT_TOUCH (nothing reads it).
+    // cpu_clk, mclk, ui_clk and sys_clk have users above.
+    ddt_clk_load ld_gclk (.clk(c64_gclk));
+    ddt_clk_load ld_sid2 (.clk(sid2x_clk));
+    ddt_clk_load ld_adc  (.clk(adc_bclk));
 
     assign c64_ce = 1'b1;               // the enable of the host's c64_gclk gate: 0 would stop that clock
-    assign gate_frz = 1'b1;             // the app's C64_STOP may pause the core (top.v: app_pause = gate_frz & !machine_ctl[4])
+    assign gate_frz = 1'b1;             // the application's C64_STOP may pause the core (top.v: app_pause = gate_frz & !machine_ctl[4])
 
-    // ---------------------------------------------------------------- idle values (the host decoupler's, MultiCore host/top.v)
+    // ---------------------------------------------------------------- idle values (the host decoupler's, blocks/host/dfx_decouple.v)
     assign IEC_ATN_O = 1'b0;
     assign IEC_CLOCK_O = 1'b0;
     assign IEC_DATA_O = 1'b0;
@@ -444,6 +418,8 @@ module layer2_ddt_novic (
     assign c2n_sense_o = 1'b0;
     assign c2n_write_en = 1'b0;
     assign c2n_write_o = 1'b0;
+    assign trx_j_rdata = 32'd0;
+    assign trx_j_rvalid = 1'b1;         // the JTAG read of the TRX window completes at once (the decoupler's value)
     assign tx_view = 16'd0;
     assign win_cram_addr = 10'd0;
     assign win_cram_use = 1'b0;
@@ -452,5 +428,6 @@ module layer2_ddt_novic (
     assign win_port_use = 1'b0;
     assign win_port_wdata = 8'd0;
     assign win_port_we = 1'b0;
+
 
 endmodule
