@@ -1,4 +1,4 @@
-// The picture logic of look_ma_no_vic, from video_pattern.v (CC BY 4.0, DDT; NOTICE, rtl/video_pattern.v.diff is the difference to his file).
+// T168: the picture logic of look_ma_no_vic, from video_pattern.v (CC BY 4.0, DDT; rtl/NOTICE, rtl/video_pattern.v.diff is the difference to his file).
 // Kept as he wrote it: the zoomed XOR luma background and its zoom phase (with the two combinational dividers), the 44 x 25 text screen (screen_matrix, font),
 // the scroller (scroller.v, his file) and its extent, the hue ramp along x and per frame (hue_anim, 91 / 256 of x, SATURATION 44).
 // Changed: his output was luma + a modulated PAL subcarrier (chroma phase accumulator, sine table, burst, sync, blanking, line alternation). This module has no analogue

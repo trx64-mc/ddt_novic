@@ -1,4 +1,4 @@
-# The DDT Look Ma, No VIC core (T279.1 P-6, D10): a test picture on HDMI and the A/V port, its own app, network and USB/SD through the base, no drive.
+# The DDT Look Ma, No VIC core (T279.1 P-6, D10): DDT's demo "Look Ma, No VIC" on HDMI and the A/V port, its own app, network and USB/SD through the base, no drive.
 # One flat table, read by tools/trx64cfg.py core(): the build (tools/build_core.sh), the key (ci/keys.py), the pack (tools/pack_core.sh).
 id           = "ddt_novic"
 name         = "DDT Look Ma, No VIC"                 # the .cor manifest's name; app/desc.toml [core] name is the same text

@@ -48,7 +48,7 @@ module ddt_regs #(
     output wire [31:0] fb_base,
     output wire [31:0] fb_stride
 );
-    // >>> generated from cores/ddt_novic/app/gateware.toml (T264 S2): do not edit, `tools/toml_a_gen.py gen` rewrites it
+    // >>> generated from cores/ddt_novic/app/gateware.toml (T264 S2): do not edit, MultiCore's `tools/toml_a_gen.py gen` rewrote it
     localparam [11:0] R_IDENT_ID = 12'h000;
     localparam [11:0] R_IDENT_CAPS = 12'h004;
     localparam [11:0] R_IDENT_CAPS2 = 12'h005;

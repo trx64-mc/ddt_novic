@@ -24,7 +24,7 @@ int ctrl_hold(bool on)
     }
     const uint32_t r = reg(DRV_machine_ctrl_ADDR);
     const uint8_t v = g_api->io->rd(r);
-    g_api->io->wr(r, on ? (uint8_t)(v | 1u) : (uint8_t)(v & ~1u));
+    g_api->io->wr(r, on ? (uint8_t)(v | DRV_machine_ctrl_reset_hold_MASK) : (uint8_t)(v & ~DRV_machine_ctrl_reset_hold_MASK));
     return 0;
 }
 int hook_init(char *, int) { return ctrl_hold(true); }

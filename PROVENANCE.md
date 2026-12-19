@@ -16,7 +16,10 @@ Copied from TRX64U MultiCore at `integration` (the core's folder `cores/ddt_novi
 | Path | Source | Licence | Edits |
 |---|---|---|---|
 | `rtl/scroller.v`, `rtl/screen_matrix.v`, `rtl/video_pattern.v` | [0x444454/look_ma_no_vic](https://github.com/0x444454/look_ma_no_vic) (author DDT), commit `1002b7f070e9a9b89cc47e49413523e269a9d382`; hashes in `rtl/SHA256SUMS` | CC BY 4.0 (stated in his README; no LICENSE file) | none; `video_pattern.v` is not built |
-| `trx/ddt_novic_video.v` | his `video_pattern.v` | CC BY 4.0 | the analogue back end replaced by an RGB colour; `rtl/video_pattern.v.diff` is the difference |
+| `trx/ddt_novic_video.v` | their `video_pattern.v` | CC BY 4.0 | the analogue back end replaced by an RGB colour; `rtl/video_pattern.v.diff` is the difference |
+| `rtl/video_pattern.v.diff` | made from DDT's `rtl/video_pattern.v` and `trx/ddt_novic_video.v` (`diff -u`, TRX64U MultiCore) | CC BY 4.0 (the difference of his file) | none; `patch rtl/video_pattern.v < rtl/video_pattern.v.diff` gives `trx/ddt_novic_video.v` |
+| `rtl/SHA256SUMS` | TRX64U MultiCore, `cores/ddt_novic/rtl/SHA256SUMS` | GPL-3.0 | none: the hashes of the upstream files copied into `rtl/` |
+| `.gitignore` | `trx64-mc/core-example` | GPL-3.0 | none |
 | `trx/ddt_novic_core.v`, `layer2_ddt_novic.v`, `sim/` | TRX64U MultiCore, `cores/ddt_novic/` | GPL-3.0 | `layer2_ddt_novic.v`: the port list is the flat contract's, the body is as in MultiCore; `sim/run.sh` and `sim/novic_model.py` read the paths of this repository |
 | `rtl/ddt_regs.v`, `rtl/ddt_dots.v`, `rtl/ddt_pixw.v`, `rtl/ddt_clk_load.v`, `rtl/c64_font_rom.v` | TRX64U MultiCore, `cores/ddt_mandel/trx/` | GPL-3.0 | none |
 | `sim/mk_l2ports.py`, `sim/ddr2e_model.v` | TRX64U MultiCore, `cores/ddt_mandel/sim/` | GPL-3.0 | none |
@@ -28,3 +31,5 @@ Copied from TRX64U MultiCore at `integration` (the core's folder `cores/ddt_novi
 (`c64_chargen_ucg.hex`) is not here.
 
 No ROM, disk image or firmware image is in this repository or in a `.cor` it publishes.
+
+The app drops MultiCore's `mode_reset` calls and the empty memory window op, as the example does.

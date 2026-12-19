@@ -10,7 +10,6 @@
 #include <string.h>
 #include "libapi.h"
 #include "libfmt.h"
-#include "libfmt.h"
 #include "core_hooks.h"
 #include "drvtab.h"
 

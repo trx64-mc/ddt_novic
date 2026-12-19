@@ -30,7 +30,7 @@ host menu. `manifest.json` and `SHA256SUMS` beside it give its SHA-256.
 
 ## Based on
 
-A fork of [trx64-mc/core-example](https://github.com/trx64-mc/core-example). Its guides are in [docs/upstream/](docs/upstream/); this repository takes its
+Made from [trx64-mc/core-example](https://github.com/trx64-mc/core-example). Its guides are in [docs/upstream/](docs/upstream/); this repository takes its
 updates by merging its release tags ([docs/upstream/updates.md](docs/upstream/updates.md)).
 
 ## Licence

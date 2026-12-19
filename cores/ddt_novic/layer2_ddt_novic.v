@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// The DDT Look Ma, No VIC core: DDT's look_ma_no_vic (CC BY 4.0, NOTICE) as a large core. A test picture as an RGB565 frame buffer in the DDR2, which the host's pixel layer
+// The DDT Look Ma, No VIC core: DDT's look_ma_no_vic (CC BY 4.0, NOTICE) as a large core. DDT's demo picture as an RGB565 frame buffer in the DDR2, which the host's pixel layer
 // shows on HDMI and the host's A/V port scans out at 15 kHz. The port list is the host's contract (blocks/contract/layer2_ports.txt, `python3 tools/layer2_ports.py check ddt_novic`),
 // the register window cw_* at 0x101A0000 and the e_* DDR2 port are the host's too. The animated pattern, the text screen and the scroller are DDT's (rtl/scroller.v,
 // rtl/screen_matrix.v, trx/ddt_novic_video.v); the register block, the raster, the frame writer and the font are rtl/ddt_*.v.
