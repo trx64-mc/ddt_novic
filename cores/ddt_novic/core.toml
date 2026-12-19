@@ -1,0 +1,20 @@
+# The DDT Look Ma, No VIC core (T279.1 P-6, D10): a test picture on HDMI and the A/V port, its own app, network and USB/SD through the base, no drive.
+# One flat table, read by tools/trx64cfg.py core(): the build (tools/build_core.sh), the key (ci/keys.py), the pack (tools/pack_core.sh).
+id           = "ddt_novic"
+name         = "DDT Look Ma, No VIC"                 # the .cor manifest's name; app/desc.toml [core] name is the same text
+short        = "DDTN"
+version      = "0.1.0"
+# the hash of this folder as tools/new_core.py made it from the example: while it holds, lint warns and the releases say
+# "unchanged example" (T321 S8). Delete the line, or change the core, and the mark is gone.
+template     = "d25bfe7a172dcc2be2fdefd166b2d2ca8f1caa94e0ea06e83529e2beeab3f68f"
+experimental = true                      # until the board test of T279.1 S6
+# the blocks the gateware reads (each blocks/<name>/, staged by tools/build_core.sh): a change in another block does not move this core's key.
+# Only host and shared files are blocks; the example's own RTL is the core's (rtl below, cores/ddt_novic/rtl/).
+blocks       = ["host", "common", "gideon", "icepi", "tools"]
+# the host's build switches (MultiCore's mono_env): TRX_FEATURES = the host blocks besides the core (uci, jtag, streams), TRX_DEFS = Verilog
+# defines for the whole design. The network stays in (no NO_NET).
+features     = "jtag"
+defs         = ""
+# the core's own RTL besides layer2_ddt_novic.v (a copy of it is yours: tools/new_core.py), read in this order by build.tcl
+rtl          = ["rtl/ddt_novic_regs.v", "rtl/ddt_novic_pixw.v", "rtl/ddt_novic_dots.v", "rtl/ddt_novic_clk_load.v", "rtl/ddt_novic_video.v", "rtl/ddt_novic_jrd.v"]
+icon         = "logo/icon.rgb565"
