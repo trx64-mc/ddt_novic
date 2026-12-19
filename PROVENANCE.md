@@ -15,7 +15,7 @@ Copied from TRX64U MultiCore at `integration` (the core's folder `cores/ddt_novi
 
 | Path | Source | Licence | Edits |
 |---|---|---|---|
-| `rtl/scroller.v`, `rtl/screen_matrix.v`, `rtl/video_pattern.v` | [0x444454/look_ma_no_vic](https://github.com/0x444454/look_ma_no_vic) (author DDT), commit `1002b7f070e9a9b89cc47e49413523e269a9d382`; hashes in `rtl/SHA256SUMS` | CC BY 4.0 (stated in his README; no LICENSE file) | none; `video_pattern.v` is not built |
+| `rtl/scroller.v`, `rtl/screen_matrix.v`, `rtl/video_pattern.v` | [0x444454/look_ma_no_vic](https://github.com/0x444454/look_ma_no_vic) (author DDT), commit `1002b7f070e9a9b89cc47e49413523e269a9d382`; hashes in `rtl/SHA256SUMS` | CC BY 4.0 (stated in their README; no LICENSE file) | none; `video_pattern.v` is not built |
 | `trx/ddt_novic_video.v` | their `video_pattern.v` | CC BY 4.0 | the analogue back end replaced by an RGB colour; `rtl/video_pattern.v.diff` is the difference |
 | `rtl/video_pattern.v.diff` | made from DDT's `rtl/video_pattern.v` and `trx/ddt_novic_video.v` (`diff -u`, TRX64U MultiCore) | CC BY 4.0 (the difference of his file) | none; `patch rtl/video_pattern.v < rtl/video_pattern.v.diff` gives `trx/ddt_novic_video.v` |
 | `rtl/SHA256SUMS` | TRX64U MultiCore, `cores/ddt_novic/rtl/SHA256SUMS` | GPL-3.0 | none: the hashes of the upstream files copied into `rtl/` |
