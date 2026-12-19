@@ -30,7 +30,7 @@ release = ""
 
 [registry]
 # T239.4.5: the release workflow writes the core's registry entry and opens the pull request. Off until tools/register.py sets publish = true.
-publish = false
+publish = true
 repository = "trx64-mc/registry"
-maintainer = ""
+maintainer = "Jondalar"
 state = "experimental"
