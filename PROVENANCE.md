@@ -9,6 +9,22 @@ Where the files of [trx64-mc/ddt_novic](https://github.com/trx64-mc/ddt_novic) c
 | the SDK | not in git: `sdk.pin` names the release of TRX64U MultiCore and its SHA-256 |
 | the build, simulation and emulator images | not in git: `ci/images.env` names them by digest |
 
-<!-- List here every file of cores/ddt_novic/ that came from elsewhere: source, commit or version, licence, edits. -->
+## Files of `cores/ddt_novic/` that came from elsewhere
+
+Copied from TRX64U MultiCore at `integration` (the core's folder `cores/ddt_novic/` as a partial core, and, for the shared glue, `cores/ddt_mandel/trx/`). Copies, not links.
+
+| Path | Source | Licence | Edits |
+|---|---|---|---|
+| `rtl/scroller.v`, `rtl/screen_matrix.v`, `rtl/video_pattern.v` | [0x444454/look_ma_no_vic](https://github.com/0x444454/look_ma_no_vic) (author DDT), commit `1002b7f070e9a9b89cc47e49413523e269a9d382`; hashes in `rtl/SHA256SUMS` | CC BY 4.0 (stated in his README; no LICENSE file) | none; `video_pattern.v` is not built |
+| `trx/ddt_novic_video.v` | his `video_pattern.v` | CC BY 4.0 | the analogue back end replaced by an RGB colour; `rtl/video_pattern.v.diff` is the difference |
+| `trx/ddt_novic_core.v`, `layer2_ddt_novic.v`, `sim/` | TRX64U MultiCore, `cores/ddt_novic/` | GPL-3.0 | `layer2_ddt_novic.v`: the port list is the flat contract's, the body is as in MultiCore; `sim/run.sh` and `sim/novic_model.py` read the paths of this repository |
+| `rtl/ddt_regs.v`, `rtl/ddt_dots.v`, `rtl/ddt_pixw.v`, `rtl/ddt_clk_load.v`, `rtl/c64_font_rom.v` | TRX64U MultiCore, `cores/ddt_mandel/trx/` | GPL-3.0 | none |
+| `sim/mk_l2ports.py`, `sim/ddr2e_model.v` | TRX64U MultiCore, `cores/ddt_mandel/sim/` | GPL-3.0 | none |
+| `app/` (`desc.toml`, `gateware.toml`, `sdk.toml`, `ue2emu.toml`, `lib/ddt_novic.cc`) | TRX64U MultiCore, `cores/ddt_novic/app/` | GPL-3.0 | written for the SDK: the library holds the core hooks only; `app/tests/test_ddt_novic.cc` is new |
+| `logo/icon.rgb565`, `logo/logo-32.png` | TRX64U MultiCore, `cores/ddt_novic/logo/` | GPL-3.0 | none |
+| `NOTICE` | TRX64U MultiCore, `cores/ddt_novic/NOTICE` | | paths changed to this repository |
+
+`rtl/c64_font_rom.v` keeps the module name of DDT's `c64_font_rom.sv` and reads the host's overlay font (`blocks/host/mem/ovl_font8.mem`). DDT's character ROM file
+(`c64_chargen_ucg.hex`) is not here.
 
 No ROM, disk image or firmware image is in this repository or in a `.cor` it publishes.
