@@ -1,11 +1,8 @@
-# Made from the example core's file (cores/example/app/gateware.toml). Owned by this core, yours to change; it is not part of the host contract.
-#
-# TOML A of the DDT Look Ma, No VIC core (T239.3 D55 of MultiCore): the gateware's registers as capabilities. The register block is cores/ddt_novic/rtl/ddt_novic_regs.v with the
-# parameters of cores/ddt_novic/layer2_ddt_novic.v (ID "DDTN", 200 lines of 352 pixels); the host decodes 0x101A0000-0x101AFFFF to the core's window cw_*, so a
-# register's offset is its address minus 0x101A0000. Taken from MultiCore's cores/ddt_novic/app/gateware.toml (the same register block) with the registers
-# machine.vmode (the 60 Hz raster) and machine.picture (the test picture, cores/ddt_novic/rtl/ddt_novic_video.v) added.
-# Not described: page 6 (0x101A6000-0x101A6FFF), which ddt_novic_regs forwards to the host's pixel layer; the host's TOML A owns that layer.
-# desc.toml names a register of this file as "block.property" (the SDK's tools/descrec.py), so each number stands once.
+# TOML A of the ddt_novic core: the gateware's registers as capabilities. The register block is cores/ddt_novic/rtl/ddt_regs.v with the parameters of
+# cores/ddt_novic/layer2_ddt_novic.v (ID "DDTN", 200 lines of 352 pixels). The host decodes 0x101A0000-0x101AFFFF to the core's window cw_*, so the app's
+# register offset is the address minus 0x101A0000.
+# Not described: page 6 (0x101A6000-0x101A6FFF) is forwarded by ddt_regs to the host's pixel layer (px_we, px_re, px_rdata); the host's TOML A owns that layer. Everything else in the window reads 0.
+# desc.toml names a register of this file as "block.property" (tools/descrec.py, api.md 6.14.20), so the number stands once.
 [io]
 iobase = 0x10000000
 u2p_io_base = 0x10100000
@@ -14,10 +11,10 @@ u2p_io_base = 0x10100000
 id = "DDTN"
 block = "ident"
 
-# 000-00B: the ID "DDTN" (byte 0 first, the parameter ID of ddt_novic_regs), the caps bytes, the layer-2 contract the core was written for, and the build word (the host's USR_ACCESS)
+# 000-00B: the ID "DDTN" (byte 0 first, the parameter ID of ddt_regs), the caps bytes, the layer-2 contract the core was written for, and the build word (the host's USR_ACCESS)
 [[block]]
 name = "ident"
-module = "ddt_novic_regs"
+module = "ddt_regs"
 owner = "base"
 address = 0x101A0000
 size = 0xC
@@ -50,7 +47,7 @@ size = 0xC
 # 010 IRQ_EN, 014 IRQ_CAUSE (write 1 clears): b7 page flip done (px_ev_flip), b6 video frame start (px_ev_vsync)
 [[block]]
 name = "irq"
-module = "ddt_novic_regs"
+module = "ddt_regs"
 owner = "base"
 address = 0x101A0010
 size = 0x5
@@ -76,7 +73,7 @@ size = 0x5
 # 020-027: the host's DDR2 calibration
 [[block]]
 name = "ddr_cal"
-module = "ddt_novic_regs"
+module = "ddt_regs"
 owner = "base"
 address = 0x101A0020
 size = 0x8
@@ -91,10 +88,10 @@ size = 0x8
   width = 32
   dir = "r"
 
-# 035-038: the picture's geometry, the parameters GEOM_LINES and PIX_W of ddt_novic_regs (this core: 200 lines of 352 pixels). GEOM_LINES is a 16 bit value at 035-036
+# 035-038: the picture's geometry, the parameters GEOM_LINES and PIX_W of ddt_regs (ddt_novic: 200 lines of 352 pixels). GEOM_LINES is a 16 bit value at 035-036
 [[block]]
 name = "geom"
-module = "ddt_novic_regs"
+module = "ddt_regs"
 owner = "base"
 address = 0x101A0035
 size = 0x4
@@ -109,12 +106,10 @@ size = 0x4
   width = 16
   dir = "r"
 
-# 0A0-0AB: the machine. ctrl b0 holds the core in reset (the init hook sets it, the release hook clears it), b1 halts it; vmode b0 the 60 Hz raster
-# (the operation ddt_novic.set_system writes it); picture b1:0 the test picture (the setting "Test picture", a reg_bind: the base writes the whole register,
-# so it holds nothing else); status b0 in reset, b1 held; frames is the core's own 32 bit word (this core: the frame counter)
+# 0A0-0AB: the machine. ctrl b0 holds the core in reset, b1 halts it (Freeze); status b0 in reset, b1 held; frames is the core's own 32 bit word (ddt_novic: the frame counter)
 [[block]]
 name = "machine"
-module = "ddt_novic_regs"
+module = "ddt_regs"
 owner = "core"
 address = 0x101A00A0
 size = 0xC
@@ -131,24 +126,6 @@ size = 0xC
     name = "halt"
     shift = 1
     bits = 1
-  [[block.property]]
-  name = "vmode"
-  offset = 0x1
-  width = 8
-  dir = "rw"
-    [[block.property.field]]
-    name = "r60"
-    shift = 0
-    bits = 1
-  [[block.property]]
-  name = "picture"
-  offset = 0x2
-  width = 8
-  dir = "rw"
-    [[block.property.field]]
-    name = "pattern"
-    shift = 0
-    bits = 2
   [[block.property]]
   name = "status"
   offset = 0x4
@@ -168,10 +145,10 @@ size = 0xC
   width = 32
   dir = "r"
 
-# 0C0-0CB: the picture's frame buffers. fb_base and fb_stride have the reset values of fbb_r and fbs_r in ddt_novic_regs.v: the host's REU block, four buffers one megabyte apart
+# 0C0-0CB: the picture's frame buffers. fb_base and fb_stride have the reset values of fbb_r and fbs_r in ddt_regs.v: the host's REU block, four buffers one megabyte apart
 [[block]]
 name = "video"
-module = "ddt_novic_regs"
+module = "ddt_regs"
 owner = "core"
 address = 0x101A00C0
 size = 0xC
@@ -197,7 +174,7 @@ size = 0xC
   dir = "rw"
     [[block.property.state]]
     name = "reset"
-    value = 0x01C00000
+    value = 0x01D00000
   [[block.property]]
   name = "fb_stride"
   offset = 0x8
