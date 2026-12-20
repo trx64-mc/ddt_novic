@@ -3,7 +3,7 @@
 id           = "ddt_novic"
 name         = "DDT Look Ma, No VIC"                 # the .cor manifest's name; app/desc.toml [core] name is the same text
 short        = "DDTN"
-version      = "0.2.0"
+version      = "0.2.1"
 experimental = true                      # until the board test as a large core
 # the blocks the gateware reads (each blocks/<name>/, staged by tools/build_core.sh): a change in another block does not move this core's key.
 # Only host and shared files are blocks; the core's own RTL is the core's (rtl below).
