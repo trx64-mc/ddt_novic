@@ -12,7 +12,7 @@ It is a large core: one flat bitstream with the host. State: experimental, not y
 - **Keys and settings:** none. The menu has the task `Reset`, and Freeze stops the picture.
 - **Network and files:** the host's, through the base app.
 
-Report problems as issues of this repository.
+Report problems in the [issues of TRX64U MultiCore](https://github.com/Jondalar/TRX64U-MultiCore/issues), not in this repository.
 
 ## Get it
 
