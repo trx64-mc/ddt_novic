@@ -5,7 +5,9 @@ Where the files of [trx64-mc/ddt_novic](https://github.com/trx64-mc/ddt_novic) c
 | Path | Source |
 |---|---|
 | `cores/ddt_novic/` | this repository, started from `cores/example/` of [trx64-mc/core-example](https://github.com/trx64-mc/core-example) by `tools/new_core.py` |
-| everything `ci/upstream.toml` gives to upstream | [trx64-mc/core-example](https://github.com/trx64-mc/core-example); each folder's `FROM` names its own source, commit and edits |
+| `host/`, `cores/common/`, `vendor/`, `contract/`, `tools/vivado_lib.tcl` | copies of gateware blocks of [trx64-mc/sdk-foundation](https://github.com/trx64-mc/sdk-foundation) (`trx64mc-cli adopt`, 2026-12-27), not edited; `trx64.sources.toml` names block, original path and SHA-256 of every file. `vendor/gideon/`: Gideon Zweijtzer's [1541ultimate](https://github.com/GideonZ/1541ultimate) (`vendor/gideon/VENDOR.md`); `vendor/icepi/`: `vendor/icepi/ORIGIN.md` |
+| `ci/`, `tools/`, `tests/`, `vivado/`, `.github/`, `docs/upstream/` | [trx64-mc/sdk-foundation](https://github.com/trx64-mc/sdk-foundation) `platform/repo` with `trx64mc-cli` 0.3.0, before that core-example; `trx64.sources.toml` names the version of each file |
+| `runners/`, `.claude/skills/`, `cores/example/` | [trx64-mc/core-example](https://github.com/trx64-mc/core-example) |
 | the SDK | not in git: `sdk.pin` names the release of TRX64U MultiCore and its SHA-256 |
 | the build, simulation and emulator images | not in git: `ci/images.env` names them by digest |
 

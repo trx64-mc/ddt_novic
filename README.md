@@ -1,6 +1,6 @@
 # DDT Look Ma, No VIC
 
-A core for TRX64U MultiCore on the C64 Ultimate and the Ultimate 64 Elite II (XC7A50T). The core is `cores/ddt_novic/`; its ID register
+A core for TRX64U MultiCore on the C64 Ultimate and the Ultimate 64 Elite II (XC7A50T or XC7A100T). The core is `cores/ddt_novic/`; its ID register
 reads `DDTN`.
 
 DDT's demo [look_ma_no_vic](https://github.com/0x444454/look_ma_no_vic) as a core: a zoomed XOR pattern with a hue ramp, a 44 x 25 text screen and a scroller,
@@ -9,10 +9,16 @@ It is a large core: one flat bitstream with the host. State: experimental, not y
 
 - **ROMs:** none. The text uses the host's overlay font; no character ROM is read.
 - **Media:** none. The core has no drive, no cartridge port and no sound.
-- **Keys and settings:** none. The menu has the task `Reset`, and Freeze stops the picture.
+- **Keys and settings:** none. The menu has `Reset` and `Restart Core`, and Freeze stops the picture.
 - **Network and files:** the host's, through the base app.
 
 Report problems in the [issues of TRX64U MultiCore](https://github.com/Jondalar/TRX64U-MultiCore/issues), not in this repository.
+
+## New in 0.4.0
+
+- **For both FPGAs**: a release holds one file for a board with the XC7A50T (`ddt_novic.cor`) and one for a board with the XC7A100T (`ddt_novic_100T.cor`), with the same version. F8 System of host 0.4.0 shows the board's FPGA. On the card the name is always `ddt_novic.cor`.
+- **`Reset` and `Restart Core`** are the first two rows of F1. `Reset` resets the demo. `Restart Core` starts the core completely new, as from the host's menu. This needs MultiCore 0.4.0; an older host resets the demo. The row `Restart core` in F8 is gone.
+- **A new browser asks at the board**: the screen shows a question with a code, and RETURN allows it. One permission is good for the host and for all cores that have this change.
 
 ## Get it
 
@@ -30,8 +36,9 @@ host menu. `manifest.json` and `SHA256SUMS` beside it give its SHA-256.
 
 ## Based on
 
-Made from [trx64-mc/core-example](https://github.com/trx64-mc/core-example). Its guides are in [docs/upstream/](docs/upstream/); this repository takes its
-updates by merging its release tags ([docs/upstream/updates.md](docs/upstream/updates.md)).
+Made from [trx64-mc/core-example](https://github.com/trx64-mc/core-example). Its guides are in [docs/upstream/](docs/upstream/); nothing is merged from it
+any more. `cores/<core>/stage.toml` lists every file a bitstream is built from, `trx64.sources.toml` names the source of each; newer blocks, scripts and SDKs come
+with `trx64mc-cli` ([docs/upstream/both-parts.md](docs/upstream/both-parts.md)).
 
 ## Licence
 
