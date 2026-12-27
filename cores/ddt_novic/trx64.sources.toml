@@ -1,0 +1,20 @@
+schema = 1
+
+[[source]]
+id = "reference-machines/ddt-mandelbrot"
+release = "kit-0.1.0"
+repository = "trx64-mc/sdk-foundation"
+commit = "082106aa073d8b38099ebea94d0d2959673d7310"
+archive_sha256 = "26c3f783da602fef5f16856bac67f8845cb503f728f284d5d81d8024e1f21096"
+
+[[source.file]]
+from = "blocks/reference-machines/ddt-mandelbrot/trx/ddt_dots.v"
+to = "cores/ddt_novic/rtl/ddt_dots.v"
+sha256 = "e61c4db9b171d01d71a4b9bc154adc68b31c00533fe0b96b9ee79d9076d05770"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/reference-machines/ddt-mandelbrot/trx/ddt_pixw.v"
+to = "cores/ddt_novic/rtl/ddt_pixw.v"
+sha256 = "0b69b0548561b9b53a40f564d0185e7e9ecf3832e744c16a2c8208c4a21611a0"
+mode = "100644"
