@@ -18,7 +18,8 @@ Report problems in the [issues of TRX64U MultiCore](https://github.com/Jondalar/
 
 - **For both FPGAs**: a release holds one file for a board with the XC7A50T (`ddt_novic.cor`) and one for a board with the XC7A100T (`ddt_novic_100T.cor`), with the same version. F8 System of host 0.4.0 shows the board's FPGA. On the card the name is always `ddt_novic.cor`.
 - **`Reset` and `Restart Core`** are the first two rows of F1. `Reset` resets the demo. `Restart Core` starts the core completely new, as from the host's menu. This needs MultiCore 0.4.0; an older host resets the demo. The row `Restart core` in F8 is gone.
-- **A new browser asks at the board**: the screen shows a question with a code, and RETURN allows it. One permission is good for the host and for all cores that have this change.
+- **A web page for the running core**: open the board's address in a browser and enter the PIN of the host's page. The page shows the core's menu, media and settings. The PIN and the access key for scripts are the host's, one for all cores built with this change; host 0.4.0 sets them (F8, tab Network).
+- **One MultiCore folder**: the core finds the library of the network drives in the MultiCore folder of host 0.4.0, no longer only in the flash.
 
 ## Get it
 
